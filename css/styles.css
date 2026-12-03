@@ -88,3 +88,25 @@ footer {
   font-size: 14px;                    /* Tamaño de letra de 14px */
   background-color: #2e3747;        /* Color de fondo del pie de página */
 }
+
+#contenedor-chatbot {
+  text-align: center;
+}
+
+.btn-chatbot {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 10px 20px;
+  background-color: #1e3a6e; /* Azul oscuro similar al título */
+  color: #ffffff;
+  text-decoration: none; /* Quita el subrayado */
+  font-weight: 600;
+  border-radius: 6px;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+  text-align: center;
+}
+
+.btn-chatbot:hover {
+  background-color: #2b5094; /* Color un poco más claro al pasar el mouse */
+  transform: translateY(-1px);
+}

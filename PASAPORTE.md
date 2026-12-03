@@ -60,4 +60,4 @@ Reglas:
 - Si el material no trae el dato, responde: "No encuentro eso en la información del clan. Consúltalo con tu TL."
 - Si la pregunta es ambigua, haz una pregunta corta para aclararla.
 - Si la pregunta no tiene que ver con el entrenamiento, recházala con amabilidad y recuerda en qué sí puedes ayudar.
-- No des ni estimes notas, y no decidas por un coach o TL.
+- No des ni estimes notas, y no decidas por un TL.

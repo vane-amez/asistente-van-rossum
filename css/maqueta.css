@@ -1,0 +1,549 @@
+/* ===================================================
+   Maqueta Asistente Van Rossum — Estilos puros en CSS
+   =================================================== */
+
+:root {
+    --bg: #faf9f5;
+    --card-bg: #ffffff;
+    --card-border: #e5e7eb;
+    --text-main: #111827;
+    --text-muted: #4b5563;
+    --primary: #1d4ed8;
+    --primary-hover: #1e40af;
+    --accent: #facc15;
+    --accent-dark: #111827;
+    --warning-bg: #fef3c7;
+    --warning-text: #78350f;
+    --warning-border: #fde68a;
+    --danger-bg: #fef2f2;
+    --danger-text: #991b1b;
+    --danger-border: #fecaca;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+- {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    min-height: 100vh;
+}
+
+/* Ocultar inputs de control */
+input[type="radio"][name="vista"] {
+    display: none;
+}
+
+/* Contenedor central */
+.container {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+/* Encabezado */
+.header {
+    background-color: var(--card-bg);
+    border-bottom: 1px solid var(--card-border);
+}
+
+.header-content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 1rem;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.brand-badge {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    background-color: #1e3a8a;
+    color: #ffffff;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    border: 1px solid #1e3a8a;
+}
+
+.main-nav {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.nav-tab {
+    padding: 0.4rem 0.85rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.nav-tab:hover {
+    color: var(--text-main);
+    background-color: #f3f4f6;
+}
+
+.btn-tl-header {
+    background-color: var(--accent);
+    color: var(--accent-dark);
+    font-weight: 700;
+    padding: 0.45rem 1rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: transform 0.15s;
+}
+
+.btn-tl-header:hover {
+    transform: translateY(-1px);
+}
+
+/* Barra de flujo de prueba */
+.flow-bar {
+    background-color: #17376e;
+    border-top: 1px solid #17376e;
+    padding: 0.5rem 0;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+}
+
+.flow-container {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    overflow-x: auto;
+    white-space: nowrap;
+}
+
+.flow-title {
+    color: #93c5fd;
+    text-transform: uppercase;
+    margin-right: 0.5rem;
+}
+
+.flow-item {
+    padding: 0.25rem 0.65rem;
+    border-radius: 4px;
+    color: #e5e7eb;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.flow-item:hover {
+    background-color: #1e40af;
+    color: #ffffff;
+}
+
+/* Banner de límites */
+.limits-banner {
+    background-color: var(--warning-bg);
+    color: var(--warning-text);
+    border-bottom: 1px solid var(--warning-border);
+    padding: 0.6rem 0;
+    font-size: 0.88rem;
+}
+
+.limits-tag {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    background-color: rgba(120, 53, 15, 0.12);
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    margin-right: 0.5rem;
+}
+
+/* Área principal */
+.main-content {
+    padding: 2.5rem 1rem;
+}
+
+.step-header {
+    margin-bottom: 1.5rem;
+}
+
+.step-num {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--primary);
+}
+
+.step-header h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin: 0.25rem 0 0.35rem;
+}
+
+.step-header p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+/* Tarjeta de conversación */
+.chat-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.msg {
+    display: flex;
+    flex-direction: column;
+}
+
+.msg-coder {
+    align-items: flex-end;
+}
+
+.msg-coder p {
+    background-color: var(--primary);
+    color: #ffffff;
+    padding: 0.75rem 1.1rem;
+    border-radius: 12px 12px 2px 12px;
+    max-width: 85%;
+    font-size: 0.95rem;
+}
+
+.msg-assistant {
+    align-items: flex-start;
+}
+
+.msg-assistant>* {
+    max-width: 90%;
+}
+
+.msg-assistant p,
+.msg-assistant ul {
+    background-color: #f3f2ed;
+    border: 1px solid var(--card-border);
+    padding: 0.85rem 1.15rem;
+    border-radius: 12px 12px 12px 2px;
+    font-size: 0.95rem;
+}
+
+.msg-sender {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.3rem;
+}
+
+.source-tag {
+    margin-top: 0.6rem;
+    background-color: #f3f2ed;
+    border-left: 4px solid var(--accent);
+    padding: 0.5rem 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    border-radius: 0 4px 4px 0;
+}
+
+/* Consultas y botones */
+.query-box {
+    margin-top: 1.5rem;
+}
+
+.query-input-group {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.query-input-group input {
+    flex: 1;
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    color: var(--text-main);
+    font-size: 0.95rem;
+}
+
+.query-input-group input:focus {
+    outline: 2px solid var(--primary);
+}
+
+.btn-primary {
+    background-color: var(--primary);
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    transition: background 0.15s;
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-hover);
+}
+
+.btn-ghost {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    color: var(--text-main);
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+}
+
+.btn-ghost:hover {
+    background-color: #f3f4f6;
+}
+
+.quick-title {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 1.25rem 0 0.5rem;
+}
+
+.chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.chip {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    color: var(--text-main);
+    padding: 0.4rem 0.85rem;
+    border-radius: 9999px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.chip:hover {
+    border-color: var(--primary);
+    background-color: #f3f4f6;
+}
+
+.chip.active {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+}
+
+/* Tarjeta de error */
+.error-banner {
+    background-color: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    color: var(--danger-text);
+    border-radius: 12px;
+    padding: 1.25rem;
+}
+
+.error-badge {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: #dc2626;
+}
+
+.error-banner h3 {
+    color: #7f1d1d;
+    font-size: 1.15rem;
+    margin: 0.35rem 0;
+}
+
+/* Tarjetas y Pasaporte */
+.grid-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+}
+
+.card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 1.25rem;
+}
+
+.card-title {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+}
+
+.field-item {
+    margin-bottom: 0.75rem;
+}
+
+.field-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    display: block;
+}
+
+.channel-card {
+    background-color: #f3f2ed;
+    border-left: 4px solid var(--accent);
+    padding: 0.75rem 1rem;
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 0.65rem;
+}
+
+.channel-name {
+    font-weight: 600;
+}
+
+.channel-desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.channel-link {
+    color: var(--primary);
+    text-decoration: underline;
+    font-size: 0.85rem;
+    word-break: break-all;
+}
+
+/* Pasaporte */
+.passport-block {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+}
+
+.passport-block-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--card-border);
+}
+
+.week-tag {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.passport-block-header h2 {
+    font-size: 1.2rem;
+    margin-top: 0.2rem;
+}
+
+.passport-row {
+    display: grid;
+    grid-template-columns: 14rem 1fr;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--card-border);
+    font-size: 0.9rem;
+}
+
+@media (max-width: 640px) {
+    .passport-row {
+        grid-template-columns: 1fr;
+        gap: 0.35rem;
+    }
+}
+
+.row-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.bullet-list {
+    padding-left: 1.25rem;
+}
+
+.bullet-list li {
+    margin-bottom: 0.25rem;
+}
+
+.prompt-code {
+    background-color: #f3f2ed;
+    border-radius: 8px;
+    padding: 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+/* Alternancia de vistas con CSS puro */
+.view {
+    display: none;
+}
+
+#v-consulta:checked~.main-content .view-consulta,
+#v-respuesta:checked~.main-content .view-respuesta,
+#v-sindato:checked~.main-content .view-sindato,
+#v-fuera:checked~.main-content .view-fuera,
+#v-tl:checked~.main-content .view-tl,
+#v-pasaporte:checked~.main-content .view-pasaporte {
+    display: block;
+}
+
+/* Resaltado del botón activo en el flujo de prueba */
+#v-consulta:checked~.header .fl-consulta,
+#v-respuesta:checked~.header .fl-respuesta,
+#v-sindato:checked~.header .fl-sindato,
+#v-fuera:checked~.header .fl-fuera,
+#v-tl:checked~.header .fl-tl,
+#v-pasaporte:checked~.header .fl-pasaporte {
+    background-color: var(--accent);
+    color: var(--accent-dark);
+    font-weight: 700;
+}
+
+/* Resaltado en la barra superior */
+#v-consulta:checked~.header .tab-asistente,
+#v-respuesta:checked~.header .tab-asistente,
+#v-sindato:checked~.header .tab-asistente,
+#v-fuera:checked~.header .tab-asistente,
+#v-tl:checked~.header .tab-asistente {
+    background-color: #e5e7eb;
+    color: #111827;
+}
+
+#v-pasaporte:checked~.header .tab-pasaporte {
+    background-color: #e5e7eb;
+    color: #111827;
+}

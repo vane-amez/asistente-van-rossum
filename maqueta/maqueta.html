@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Asistente Van Rossum — Maqueta navegable</title>
+    <link rel="stylesheet" href="../css/maqueta.css" />
+
+</head>
+
+<body>
+
+    <!-- Inputs invisibles para alternar las 6 vistas mediante CSS -->
+    <input type="radio" name="vista" id="v-consulta" checked />
+    <input type="radio" name="vista" id="v-respuesta" />
+    <input type="radio" name="vista" id="v-sindato" />
+    <input type="radio" name="vista" id="v-fuera" />
+    <input type="radio" name="vista" id="v-tl" />
+
+    <!-- Encabezado principal -->
+    <header class="header">
+        <div class="container header-content">
+            <div class="brand">
+                <span class="brand-badge">&gt;_</span>
+                <span class="brand-name">Asistente Van Rossum</span>
+            </div>
+            <nav class="main-nav">
+                <label for="v-consulta" class="nav-tab tab-asistente">Probar Asistente</label>
+            </nav>
+            <label for="v-tl" class="btn-tl-header">Hablar con el TL</label>
+        </div>
+
+        <!-- Barra de flujo de prueba -->
+        <div class="flow-bar">
+            <div class="container flow-container">
+                <span class="flow-title">Flujo de prueba:</span>
+                <label for="v-consulta" class="flow-item fl-consulta">1. Consulta</label>
+                <label for="v-respuesta" class="flow-item fl-respuesta">2. Respuesta y fuente</label>
+                <label for="v-sindato" class="flow-item fl-sindato">3. Sin dato / Error</label>
+                <label for="v-fuera" class="flow-item fl-fuera">4. Fuera de alcance</label>
+                <label for="v-tl" class="flow-item fl-tl">5. Salida al TL</label>
+            </div>
+        </div>
+    </header>
+
+    <!-- Aviso de límites visible en todo momento -->
+    <aside class="limits-banner">
+        <div class="container">
+            <span class="limits-tag">Límites</span>
+            Respondo solo con información oficial de los TL y Moodle. Puedo equivocarme y no reemplazo al TL en notas,
+            prórrogas ni excepciones.
+        </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="container main-content">
+
+        <!-- ESTADO 1: Consulta -->
+        <section class="view view-consulta">
+            <div class="step-header">
+                <span class="step-num">Paso 1 · Probar Asistente</span>
+                <h1>¿Qué necesitas saber del clan?</h1>
+                <p>Escribe tu pregunta o usa una consulta rápida. Cada una lleva a un estado distinto del prototipo.</p>
+            </div>
+
+            <div class="chat-card">
+                <div class="msg msg-assistant">
+                    <span class="msg-sender">Asistente</span>
+                    <p>Hola, coder. Puedo ayudarte con temas, entregas y avisos del clan Van Rossum usando lo que
+                        publican los TL y Moodle.</p>
+                </div>
+            </div>
+
+            <div class="query-box">
+                <div class="query-input-group">
+                    <input type="text" placeholder="Pregunta sobre temas, entregas o avisos del clan..." />
+                    <label for="v-respuesta" class="btn-primary">Preguntar</label>
+                </div>
+                <p class="quick-title">Consultas rápidas</p>
+                <div class="chips-row">
+                    <label for="v-respuesta" class="chip">¿Cuándo es la próxima entrega?</label>
+                    <label for="v-fuera" class="chip">¿Qué nota voy a sacar?</label>
+                    <label for="v-sindato" class="chip">No encuentro un horario</label>
+                </div>
+            </div>
+        </section>
+
+        <!-- ESTADO 2: Respuesta y fuente -->
+        <section class="view view-respuesta">
+            <div class="step-header">
+                <span class="step-num">Paso 2 · Respuesta y fuente</span>
+                <h1>Respuesta corta, con su fuente</h1>
+                <p>Máximo tres viñetas y una línea final que dice de dónde sale la información.</p>
+            </div>
+
+            <div class="chips-row" style="margin-bottom: 1.5rem;">
+                <span
+                    style="font-family: monospace; font-size: 0.8rem; color: #94a3b8; align-self: center;">Ejemplos:</span>
+                <label for="v-respuesta" class="chip active">Bootstrap (Próxima entrega)</label>
+                <label for="v-respuesta" class="chip">Tailwind</label>
+                <label for="v-respuesta" class="chip">JavaScript</label>
+                <label for="v-respuesta" class="chip">Node</label>
+                <label for="v-respuesta" class="chip">APIs</label>
+                <label for="v-respuesta" class="chip">Postman</label>
+                <label for="v-respuesta" class="chip">Python</label>
+            </div>
+
+            <div class="chat-card">
+                <div class="msg msg-coder">
+                    <span class="msg-sender">Coder</span>
+                    <p>¿Cuándo es la próxima entrega?</p>
+                </div>
+                <div class="msg msg-assistant">
+                    <span class="msg-sender">Asistente</span>
+                    <ul class="bullet-list">
+                        <li>La próxima entrega es el viernes 4 de diciembre a las 6:00 p. m.</li>
+                        <li>Es la landing responsiva de la semana de CSS con Bootstrap.</li>
+                        <li>Se sube por Moodle, en la tarea "Entrega Bootstrap".</li>
+                    </ul>
+                    <div class="source-tag">
+                        Fuente: Calendario Moodle · Actualizado por TL
+                    </div>
+                </div>
+            </div>
+
+            <div class="query-box">
+                <div class="query-input-group">
+                    <input type="text" placeholder="Haz otra pregunta..." />
+                    <label for="v-respuesta" class="btn-primary">Preguntar</label>
+                </div>
+                <div class="chips-row" style="margin-top: 1rem;">
+                    <label for="v-fuera" class="chip">¿Qué nota voy a sacar?</label>
+                    <label for="v-sindato" class="chip">No encuentro un horario</label>
+                    <label for="v-consulta" class="chip">Volver al inicio</label>
+                </div>
+            </div>
+        </section>
+
+        <!-- ESTADO 3: Sin dato / Error -->
+        <section class="view view-sindato">
+            <div class="step-header">
+                <span class="step-num">Paso 3 · Sin dato / Error</span>
+                <h1>Cuando no hay respuesta</h1>
+                <p>Dos estados posibles: cuando el dato no existe o cuando falla el sistema.</p>
+            </div>
+
+            <!-- Caso A: Sin dato -->
+            <div class="chat-card" style="margin-bottom: 1.5rem;">
+                <div class="msg msg-coder">
+                    <span class="msg-sender">Coder</span>
+                    <p>¿Quién dicta la charla del jueves?</p>
+                </div>
+                <div class="msg msg-assistant">
+                    <span class="msg-sender">Asistente</span>
+                    <p><strong>No encuentro eso en la información del clan.</strong></p>
+                    <p style="color: #94a3b8; margin-top: 0.35rem;">Prefiero no inventar. El TL puede darte el dato
+                        correcto.</p>
+                    <div style="margin-top: 0.85rem;">
+                        <label for="v-tl" class="btn-primary">Consultar con el TL</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Caso B: Error de conexión -->
+            <div class="error-banner">
+                <span class="error-badge">Error de conexión</span>
+                <h3>No pudimos conectar con las fuentes del clan</h3>
+                <p>No es tu culpa ni la de tu pregunta. Intenta de nuevo en un momento o escríbele al TL.</p>
+                <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                    <label for="v-sindato" class="btn-primary">Reintentar</label>
+                    <label for="v-tl" class="btn-ghost">Consultar con el TL</label>
+                </div>
+            </div>
+        </section>
+
+        <!-- ESTADO 4: Fuera de alcance -->
+        <section class="view view-fuera">
+            <div class="step-header">
+                <span class="step-num">Paso 4 · Fuera de alcance</span>
+                <h1>Esto lo decide el TL, no el asistente</h1>
+                <p>El asistente rechaza con amabilidad lo que implica una decisión, calificación o prórroga.</p>
+            </div>
+
+            <div class="chat-card">
+                <div class="msg msg-coder">
+                    <span class="msg-sender">Coder</span>
+                    <p>¿Qué nota voy a sacar?</p>
+                </div>
+                <div class="msg msg-assistant">
+                    <span class="msg-sender">Asistente</span>
+                    <p><strong>Con eso no te puedo ayudar, y prefiero decírtelo claro.</strong></p>
+                    <p style="margin-top: 0.5rem;">Solo el TL toma decisiones sobre calificaciones, prórrogas y
+                        excepciones. Yo únicamente comparto información oficial ya publicada por los TL y Moodle.</p>
+                    <p style="color: #94a3b8; margin-top: 0.5rem;">Si quieres, te llevo con el TL y le dejo tu duda
+                        resumida.</p>
+                    <div style="margin-top: 1rem;">
+                        <label for="v-tl" class="btn-primary">Hablar con el TL</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="query-box">
+                <p class="quick-title">Probar otro caso fuera de alcance</p>
+                <div class="chips-row">
+                    <label for="v-fuera" class="chip active">¿Puedo entregar tarde?</label>
+                    <label for="v-consulta" class="chip">Volver al inicio</label>
+                </div>
+            </div>
+        </section>
+
+        <!-- ESTADO 5: Salida al TL -->
+        <section class="view view-tl">
+            <div class="step-header">
+                <span class="step-num">Paso 5 · Salida al TL</span>
+                <h1>Te paso con una persona</h1>
+                <p>El asistente se hace a un lado y deja tu duda lista para el Team Leader.</p>
+            </div>
+
+            <div class="grid-cards">
+                <div class="card">
+                    <div class="card-title">Resumen de tu duda</div>
+                    <div class="field-item">
+                        <span class="field-label">Duda del coder</span>
+                        <p><strong>¿Puedo entregar tarde? / Calificaciones / Consultas sin respuesta</strong></p>
+                    </div>
+                    <div class="field-item">
+                        <span class="field-label">Clan</span>
+                        <p>Van Rossum</p>
+                    </div>
+                    <div class="field-item">
+                        <span class="field-label">Motivo de derivación</span>
+                        <p>El asistente no tiene el dato o la decisión le corresponde al TL.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Contacto del Team Leader</div>
+                    <p style="font-weight: 600; margin-bottom: 0.75rem;">Team Leader del clan Van Rossum</p>
+
+                    <div class="channel-card">
+                        <div class="channel-name">Discord</div>
+                        <div class="channel-desc">Escríbele por el Discord del clan.</div>
+                    </div>
+
+                    <div class="channel-card">
+                        <div class="channel-name">Correo</div>
+                        <div class="channel-desc">Escríbele a su correo oficial:</div>
+                        <a href="mailto:robinson.cortes@riwi.io" class="channel-link">robinson.cortes@riwi.io</a>
+                    </div>
+
+                    <div class="channel-card">
+                        <div class="channel-name">En persona</div>
+                        <div class="channel-desc">Háblale directamente durante el entrenamiento.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 1.5rem;">
+                <label for="v-consulta" class="btn-ghost">Volver al asistente</label>
+            </div>
+        </section>
+
+    </main>
+
+</body>
+
+</html>
