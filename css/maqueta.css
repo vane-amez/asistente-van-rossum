@@ -22,7 +22,7 @@
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-- {
+* {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
