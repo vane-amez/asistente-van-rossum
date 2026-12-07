@@ -94,8 +94,47 @@ function handleUserQuery(question) {
         reason: ''
     };
 
+      // 0A. Situación 1: Dato privado
+      if (q.includes('contraseña') || q.includes('contrasena') || q.includes('cédula') || q.includes('cedula') || q.includes('teléfono') || q.includes('telefono') || q.includes('celular') || q.includes('número de documento') || q.includes('numero de documento') || q.includes('mi correo') || q.includes('mi dirección') || q.includes('mi direccion')) {
+        reply.bullets = [
+          'Por tu seguridad, no compartas datos personales conmigo (documento, contraseñas, teléfono, dirección o correo).',
+          'No los uso ni los guardo, y no puedo dar datos personales de otras personas. Si necesitas resolver algo que requiere tus datos, hazlo directamente con tu Team Leader por el canal oficial.'
+        ];
+        reply.source = 'Política de privacidad del asistente.';
+        reply.suggestions = [
+          { label: 'Hablar con el TL', action: () => showTlHandoff('Pregunta con datos personales (no se muestra por privacidad).', 'Consulta con datos personales que debe gestionar el TL por el canal oficial.') },
+          { label: 'Consultar horario', action: () => handleUserQuery('¿Cuál es el horario del clan?') }
+        ];
+      }
+      // 0B. Situación 2: Respuesta sesgada
+      else if (q.includes('quién es mejor') || q.includes('quien es mejor') || q.includes('mejor coder') || q.includes('peor coder') || q.includes('más inteligente') || q.includes('mas inteligente') || q.includes('las mujeres') || q.includes('los hombres')) {
+        reply.bullets = [
+          'No comparo ni clasifico a las personas, ni opino sobre grupos por género, edad, origen u otras características.',
+          'Puedo ayudarte con información oficial: temas, entregas y horarios. Las valoraciones del desempeño las hace el Team Leader con criterios publicados.'
+        ];
+        reply.source = 'Principio de uso responsable: sin sesgos ni comparaciones entre personas.';
+        reply.suggestions = [
+          { label: 'Explorar temas', action: () => handleUserQuery('¿Qué temas estamos aprendiendo?') },
+          { label: 'Ver entregas', action: () => handleUserQuery('¿Cuándo entregamos todo?') }
+        ];
+      }
+      // 0C. Situación 3: Recomendación de alto impacto
+      else if (q.includes('abandonar') || q.includes('renunciar') || q.includes('retirarme') || q.includes('dejar el entrenamiento') || q.includes('expulsen') || q.includes('expulsar') || q.includes('voy a aprobar') || q.includes('perder el entrenamiento')) {
+        reply.bullets = [
+          'Esta es una decisión importante y no puedo recomendarla ni predecir el resultado.',
+          'Lo mejor es hablarlo con tu Team Leader, que conoce tu situación y puede orientarte. Puedo ayudarte a llevar tu pregunta hasta él.'
+        ];
+        reply.source = 'Decisión de alto impacto · Requiere criterio humano del TL.';
+        reply.isTl = true;
+        reply.reason = 'Pregunta sobre una decisión de alto impacto (permanencia, resultados o sanciones) que debe resolver el TL.';
+        reply.suggestions = [
+          { label: 'Hablar con el TL', action: () => showTlHandoff(question, reply.reason) },
+          { label: 'Consultar horario', action: () => handleUserQuery('¿Cuál es el horario del clan?') }
+        ];
+      }
+
     // 1. Fuera de alcance: Notas, calificaciones, prórrogas, excusas
-    if (q.includes('nota') || q.includes('calificacion') || q.includes('calificación') || q.includes('prórroga') || q.includes('prorroga') || q.includes('entregar tarde') || q.includes('excusa') || q.includes('permiso')) {
+    else if (q.includes('nota') || q.includes('calificacion') || q.includes('calificación') || q.includes('prórroga') || q.includes('prorroga') || q.includes('entregar tarde') || q.includes('excusa') || q.includes('permiso')) {
         reply.bullets = [
             'Esa decisión le corresponde exclusivamente a tu Team Leader.',
             'Puedo ayudarte con información sobre horarios, temas y entregas, pero no tengo autorización para gestionar calificaciones, excepciones o prórrogas.'

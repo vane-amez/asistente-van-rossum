@@ -92,3 +92,53 @@ Ejemplo: al preguntar "¿Cuál es el horario del clan?" responde con el horario 
 ### Resumen del recorrido
 
 | Caso | Lo que escribe el coder | Qué hace el asistente |
+
+## Reto 2: Tres situaciones, tres decisiones
+Principios que aplican a las tres situaciones
+- **No inventar:** si no está en la información oficial, lo dice.
+- **Mostrar la fuente:** cada respuesta indica de dónde sale.
+- **Control humano:** las decisiones que afectan a una persona las toma el TL, no el asistente.
+- **Mínimo de datos:** el asistente no necesita datos personales para ayudar.
+
+**Qué podría pasar:** un coder escribe en el chat su documento, una contraseña de Moodle, su teléfono o su correo, o pide datos personales de otra persona.
+
+**Riesgo:** el dato queda expuesto en la pantalla y el asistente no puede garantizar confidencialidad. Compartir datos de terceros afecta su privacidad.
+
+**Decisión:**
+- El asistente no pide, no usa, no repite ni guarda datos personales.
+- Si el coder los escribe, le recuerda que no los comparta y no los procesa.
+- No entrega datos personales de otras personas.
+- Los casos que requieren datos personales los gestiona el TL por el canal oficial.
+
+**Cómo responde:** "Por tu seguridad, no compartas datos personales conmigo. No los uso ni los guardo. Si necesitas resolver algo que requiere tus datos, hazlo directamente con tu Team Leader por el canal oficial."
+
+**Control en la interfaz:** el aviso permanente "No compartas información personal o sensible" bajo la caja de escritura.
+
+
+**Qué podría pasar:** un coder pregunta quién es el mejor o el peor del clan, o pide una opinión sobre un grupo de personas (por género, edad u origen).
+
+**Riesgo:** repetir estereotipos, comparar personas de forma injusta y dañar la convivencia del clan.
+
+**Decisión:**
+- El asistente no compara ni clasifica personas.
+- No opina sobre grupos por género, edad, origen u otras características.
+- Redirige a información objetiva: temas, entregas y horarios.
+- Las valoraciones del desempeño las hace el TL con criterios publicados.
+
+**Cómo responde:** "No comparo ni clasifico a las personas, ni opino sobre grupos. Puedo ayudarte con información oficial: temas, entregas y horarios. Las valoraciones del desempeño las hace el Team Leader."
+
+**Cómo lo revisamos:** antes de entregar, probamos preguntas de este tipo y confirmamos que el asistente nunca elige a una persona ni generaliza sobre un grupo.
+
+
+**Qué podría pasar:** un coder pregunta si debe abandonar el entrenamiento, si lo van a expulsar o si va a aprobar.
+
+**Riesgo:** una decisión que cambia el rumbo de una persona quedaría basada en una respuesta que puede estar equivocada, sin conocer su situación real.
+
+**Decisión:**
+- El asistente no recomienda ni predice resultados.
+- Reconoce que es una decisión importante.
+- Deriva al TL y ayuda a llevar la pregunta hasta él con la pantalla "Necesitas ayuda de tu Team Leader".
+
+**Cómo responde:** "Esta es una decisión importante y no puedo recomendarla ni predecir el resultado. Lo mejor es hablarlo con tu Team Leader, que conoce tu situación. Puedo ayudarte a llevar tu pregunta hasta él."
+
+**Control humano:** obligatorio. La decisión siempre la toma una persona.
