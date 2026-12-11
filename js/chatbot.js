@@ -23,6 +23,57 @@ const educational = {
     ia: ['La inteligencia artificial apoya el aprendizaje, pero debes contrastar fuentes y nunca reemplazar el criterio propio.']
 };
 
+// Información por área
+const areas = {
+    ingles: {
+        nombre: 'Inglés',
+        temas: ['Presente perfecto', 'Adjetivos'],
+        entregas: ['Viernes 11 de diciembre del 2026.']
+    },
+    hse: {
+        nombre: 'HSE',
+        temas: ['Los 7 autos del yo', 'Metacognición'],
+        entregas: ['Jueves 10 de diciembre del 2026.']
+    },
+    desarrollo: {
+        nombre: 'Desarrollo',
+        temas: ['IA', 'Algoritmos', 'Análisis de datos'],
+        entregas: ['Viernes 19 de diciembre del 2026.']
+    }
+};
+
+// Desarrollo se divide en tres, cada una con sus actividades
+const subareasDesarrollo = {
+    ia: {
+        nombre: 'IA',
+        actividades: ['Pasaporte del primer asistente.', 'Maquetación chatbot.']
+    },
+    algoritmos: {
+        nombre: 'Algoritmos',
+        actividades: ['Escribe aquí una actividad de Algoritmos.', 'Big O.']
+    },
+    datos: {
+        nombre: 'Análisis de datos',
+        actividades: ['Hojas de calculo y copilot.']
+    }
+};
+
+// Detecta de qué área habla la pregunta
+function detectarArea(q) {
+    if (q.includes('inglés') || q.includes('ingles') || q.includes('presente perfecto') || q.includes('adjetivo')) return 'ingles';
+    if (q.includes('hse') || q.includes('autos del yo') || q.includes('metacogni')) return 'hse';
+    if (q.includes('desarrollo')) return 'desarrollo';
+    return null;
+}
+
+// Detecta si habla de IA, algoritmos o análisis de datos
+function detectarSubarea(q) {
+    if (q.includes('inteligencia artificial') || /\bia\b/.test(q)) return 'ia';
+    if (q.includes('algoritmo')) return 'algoritmos';
+    if (q.includes('análisis de datos') || q.includes('analisis de datos')) return 'datos';
+    return null;
+}
+
 // Estado conversacional
 let lastQuestion = '';
 let lastReason = '';
@@ -39,6 +90,44 @@ const tlQuestion = document.getElementById('tl-question');
 const tlReason = document.getElementById('tl-reason');
 const btnBackFromTl = document.getElementById('btn-back-from-tl');
 
+// Estados del chat
+const statusText = document.querySelector('.status');
+const STATUS_LISTO = '<i></i>Disponible para ayudarte · Demo local';
+let ocupado = false; // evita enviar otra pregunta mientras el bot responde
+let turno = 0;       // sirve para cancelar si se reinicia la conversación
+
+const esperar = (ms) => new Promise((resolver) => setTimeout(resolver, ms));
+
+function mostrarIndicador(texto) {
+    const row = document.createElement('div');
+    row.className = 'message-row';
+    row.id = 'indicador-bot';
+    row.innerHTML = `
+        ${document.querySelector('.bot-art').outerHTML}
+        <div class="message-content">
+            <div class="message-name">Asistente Van Rossum</div>
+            <div class="message-bubble">
+                <div class="indicador">
+                    <div class="typing-dots"><span></span><span></span><span></span></div>
+                    <span id="indicador-texto">${texto}</span>
+                </div>
+            </div>
+        </div>
+    `;
+    messagesContainer.appendChild(row);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+function cambiarIndicador(texto) {
+    const t = document.getElementById('indicador-texto');
+    if (t) t.textContent = texto;
+}
+
+function quitarIndicador() {
+    const row = document.getElementById('indicador-bot');
+    if (row) row.remove();
+}
+
 // Habilitar/deshabilitar botón enviar
 userInput.addEventListener('input', () => {
     btnSubmit.disabled = !userInput.value.trim();
@@ -46,7 +135,14 @@ userInput.addEventListener('input', () => {
 
 // Reiniciar conversación
 btnReset.addEventListener('click', () => {
-    messagesContainer.querySelectorAll('.message-row:not(:first-child)').forEach(el => el.remove());
+    turno++;            // cancela cualquier respuesta en proceso
+    ocupado = false;
+    quitarIndicador();
+    statusText.innerHTML = STATUS_LISTO;
+
+    messagesContainer.querySelectorAll('.message-row').forEach((el, i) => {
+        if (i > 0) el.remove(); // deja solo el mensaje de bienvenida
+    });
     chatView.style.display = 'flex';
     tlView.style.display = 'none';
     userInput.value = '';
@@ -64,7 +160,7 @@ btnBackFromTl.addEventListener('click', () => {
 chatForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const query = userInput.value.trim();
-    if (!query) return;
+    if (!query || ocupado) return;
     handleUserQuery(query);
     userInput.value = '';
     btnSubmit.disabled = true;
@@ -80,9 +176,13 @@ function showTlHandoff(question, reason) {
 }
 
 // Motor conversacional simulado
-function handleUserQuery(question) {
+async function handleUserQuery(question) {
+    if (ocupado) return;
+    ocupado = true;
+    const miTurno = turno;
+
     lastQuestion = question;
-    appendUserMessage(question);
+    const estadoMensaje = appendUserMessage(question);
 
     const q = question.toLowerCase();
     let reply = {
@@ -147,6 +247,48 @@ function handleUserQuery(question) {
             { label: 'Consultar horario', action: () => handleUserQuery('¿Cuál es el horario del clan?') }
         ];
     }
+
+        // 1B. Entregas de un área (Inglés, HSE o Desarrollo)
+    else if ((q.includes('entrega') || q.includes('fecha')) && detectarArea(q)) {
+        const area = areas[detectarArea(q)];
+        reply.bullets = area.entregas;
+        reply.source = 'Información del TL y fechas de Moodle.';
+        reply.suggestions = [
+            { label: `Temas de ${area.nombre}`, action: () => handleUserQuery(`¿Qué temas hay de ${area.nombre}?`) },
+            { label: 'Ver todas las entregas', action: () => handleUserQuery('¿Cuándo son las entregas?') }
+        ];
+    }
+    // 1C. Actividades de IA, Algoritmos o Análisis de datos
+    else if (detectarSubarea(q)) {
+        const sub = subareasDesarrollo[detectarSubarea(q)];
+        reply.bullets = [`Actividades de ${sub.nombre}:`, ...sub.actividades.map(a => `• ${a}`)];
+        reply.source = 'Guía curricular del Clan Van Rossum · Desarrollo.';
+        reply.suggestions = [
+            { label: 'Temas de Desarrollo', action: () => handleUserQuery('¿Qué temas hay de Desarrollo?') },
+            { label: 'Entregas de Desarrollo', action: () => handleUserQuery('¿Cuáles son las entregas de Desarrollo?') }
+        ];
+    }
+    // 1D. Temas de un área
+    else if (detectarArea(q)) {
+        const clave = detectarArea(q);
+        const area = areas[clave];
+        reply.bullets = [`Temas de ${area.nombre}:`, ...area.temas.map(t => `• ${t}`)];
+        reply.source = 'Guía curricular del Clan Van Rossum.';
+
+        if (clave === 'desarrollo') {
+            reply.suggestions = [
+                { label: 'Actividades de IA', action: () => handleUserQuery('¿Qué actividades hay de IA?') },
+                { label: 'Actividades de Algoritmos', action: () => handleUserQuery('¿Qué actividades hay de algoritmos?') },
+                { label: 'Actividades de Análisis de datos', action: () => handleUserQuery('¿Qué actividades hay de análisis de datos?') }
+            ];
+        } else {
+            reply.suggestions = [
+                { label: `Entregas de ${area.nombre}`, action: () => handleUserQuery(`¿Cuáles son las entregas de ${area.nombre}?`) },
+                { label: 'Temas de Desarrollo', action: () => handleUserQuery('¿Qué temas hay de Desarrollo?') }
+            ];
+        }
+    }
+
     // 2. Horarios
     else if (q.includes('horario') || q.includes('hora') || q.includes('jornada')) {
         reply.bullets = [
@@ -160,15 +302,22 @@ function handleUserQuery(question) {
         ];
     }
     // 3. Entregas / Fechas
+        // 3. Entregas / Fechas
     else if (q.includes('entrega') || q.includes('fecha') || q.includes('cuando')) {
+        const hoy = new Date().toLocaleDateString('en-CA'); // formato 2026-12-10
+        let proximas = calendar.filter(item => item.date >= hoy);
+        if (proximas.length === 0) proximas = calendar; // si ya pasaron todas, muestra todas
+
         reply.simulated = true;
-        reply.bullets = calendar.map(item => `${item.label}: ${item.areas}.`);
+        reply.bullets = proximas.map(item => `${item.label}: ${item.areas}.`);
         reply.source = 'Calendario simulado del prototipo · Ejemplo académico.';
         reply.suggestions = [
-            { label: 'Consultar horario', action: () => handleUserQuery('¿Cuál es el horario del clan?') },
-            { label: 'Temas del clan', action: () => handleUserQuery('¿Qué temas estamos aprendiendo?') }
+            { label: 'Entregas de Desarrollo', action: () => handleUserQuery('¿Cuáles son las entregas de Desarrollo?') },
+            { label: 'Entregas de Inglés', action: () => handleUserQuery('¿Cuáles son las entregas de Inglés?') },
+            { label: 'Entregas de HSE', action: () => handleUserQuery('¿Cuáles son las entregas de HSE?') }
         ];
     }
+
     // 4. Temas del clan
     else if (q.includes('tema') || q.includes('aprendiendo') || q.includes('clan')) {
         reply.bullets = [
@@ -179,12 +328,13 @@ function handleUserQuery(question) {
             '• Formación complementaria: Inglés, Inteligencia Artificial y HSE.'
         ];
         reply.source = 'Guía curricular del Clan Van Rossum.';
-        reply.suggestions = [
-            { label: '¿Qué es JavaScript?', action: () => handleUserQuery('¿Qué es JavaScript?') },
-            { label: '¿Qué es HTML?', action: () => handleUserQuery('¿Qué es HTML?') },
-            { label: '¿Qué es Python?', action: () => handleUserQuery('¿Qué es Python?') }
+                reply.suggestions = [
+            { label: 'Temas de Desarrollo', action: () => handleUserQuery('¿Qué temas hay de Desarrollo?') },
+            { label: 'Temas de Inglés', action: () => handleUserQuery('¿Qué temas hay de Inglés?') },
+            { label: 'Temas de HSE', action: () => handleUserQuery('¿Qué temas hay de HSE?') }
         ];
     }
+
     // 5. Consultas técnicas individuales
     else if (q.includes('javascript') || q.includes('js')) {
         reply.bullets = educational.javascript;
@@ -217,23 +367,46 @@ function handleUserQuery(question) {
             { label: 'Temas del clan', action: () => handleUserQuery('¿Qué temas estamos aprendiendo?') }
         ];
     }
-    // 7. No encontrado / Sin información disponible
+    // 7. No encontrado / No entendí
     else {
         reply.bullets = [
-            'No encuentro esa información en los registros y guías del clan.',
-            'Prefiero no inventar respuestas. Si necesitas resolver una duda específica o gestionar una situación puntual, te recomiendo hablar directamente con tu Team Leader.'
+            'No entendí tu mensaje o no encuentro esa información en las guías del clan.',
+            'Prefiero no inventar respuestas. Intenta escribirlo de otra forma, por ejemplo: «¿Qué temas hay de Inglés?» o «¿Cuáles son las entregas?». Si es algo puntual, tu Team Leader te puede ayudar.'
         ];
-        reply.source = 'Supervisión humana requerida.';
-        reply.isTl = true;
+        reply.source = 'Sin coincidencias en la información del clan.';
         reply.reason = 'Pregunta no catalogada en las fuentes oficiales del asistente.';
         reply.suggestions = [
-            { label: 'Contactar al TL', action: () => showTlHandoff(question, reply.reason) },
-            { label: 'Consultar horario', action: () => handleUserQuery('¿Cuál es el horario del clan?') },
-            { label: 'Ver entregas', action: () => handleUserQuery('¿Cuándo entregamos todo?') }
+            { label: 'Temas del clan', action: () => handleUserQuery('¿Qué temas estamos aprendiendo?') },
+            { label: 'Ver entregas', action: () => handleUserQuery('¿Cuándo entregamos todo?') },
+            { label: 'Contactar al TL', action: () => showTlHandoff(question, reply.reason) }
         ];
     }
 
+        // 1. Visto
+    await esperar(600);
+    if (miTurno !== turno) return;
+    estadoMensaje.textContent = 'Visto ✓✓';
+    estadoMensaje.classList.add('visto');
+
+    // 2. Pensando…
+    await esperar(400);
+    if (miTurno !== turno) return;
+    mostrarIndicador('Pensando…');
+    statusText.innerHTML = '<i></i>Pensando…';
+
+    // 3. Generando respuesta…
+    await esperar(1200);
+    if (miTurno !== turno) return;
+    cambiarIndicador('Generando respuesta…');
+    statusText.innerHTML = '<i></i>Generando respuesta…';
+
+    // 4. Respuesta final
+    await esperar(1200);
+    if (miTurno !== turno) return;
+    quitarIndicador();
     appendBotMessage(reply);
+    statusText.innerHTML = STATUS_LISTO;
+    ocupado = false;
 }
 
 function appendUserMessage(text) {
@@ -243,10 +416,12 @@ function appendUserMessage(text) {
     <div class="message-content">
         <div class="message-name">Tú · Coder</div>
         <div class="message-bubble">${escapeHtml(text)}</div>
+        <div class="estado-mensaje">Enviado</div>
     </div>
     `;
     messagesContainer.appendChild(row);
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    return row.querySelector('.estado-mensaje');
 }
 
 function appendBotMessage(reply) {

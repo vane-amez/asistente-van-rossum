@@ -150,3 +150,14 @@ footer {
   /* Color un poco más claro al pasar el mouse */
   transform: translateY(-1px);
 }
+
+.estado-mensaje {
+    font-size: 0.75rem;
+    color: #888;
+    text-align: right;
+    margin-top: 4px;
+}
+
+.estado-mensaje.visto {
+    color: #3b82f6;
+}
