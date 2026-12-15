@@ -31,14 +31,14 @@ const areas = {
         entregas: ['Viernes 11 de diciembre del 2026.']
     },
     hse: {
-        nombre: 'HSE',
+        nombre: 'HSE (habilidades socioemocionales)',
         temas: ['Los 7 autos del yo', 'Metacognición'],
         entregas: ['Jueves 10 de diciembre del 2026.']
     },
     desarrollo: {
         nombre: 'Desarrollo',
         temas: ['IA', 'Algoritmos', 'Análisis de datos'],
-        entregas: ['Viernes 19 de diciembre del 2026.']
+        entregas: ['Viernes 18 de diciembre del 2026, a las 11:59 p. m. (IA: Semana 1 y Semana 2).']
     }
 };
 
@@ -46,22 +46,49 @@ const areas = {
 const subareasDesarrollo = {
     ia: {
         nombre: 'IA',
-        actividades: ['Pasaporte del primer asistente.', 'Maquetación chatbot.']
+        actividades: ['Pasaporte del primer asistente.', 'Semana 1: maqueta del asistente.', 'Semana 2: uso responsable.']
     },
     algoritmos: {
         nombre: 'Algoritmos',
-        actividades: ['Escribe aquí una actividad de Algoritmos.', 'Big O.']
+        actividades: ['Big O.']
     },
     datos: {
         nombre: 'Análisis de datos',
-        actividades: ['Hojas de calculo y copilot.']
+        actividades: ['Hojas de cálculo y Copilot.']
     }
 };
 
+// Pasa a minúsculas y quita tildes para comparar ("¿Cuándo?" → "¿cuando?")
+function normalizar(texto) {
+    return texto.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+}
+
+// Uso responsable (Situación 1): oculta correos, celulares, documentos y
+// contraseñas ANTES de mostrar o procesar la pregunta.
+function ocultarDatos(texto) {
+    let oculto = false;
+    let limpio = texto.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, () => { oculto = true; return '[correo oculto]'; });
+    limpio = limpio.replace(/(contrase[ñn]a|clave|password)(\s*(?:es|:)\s*)(\S+)/gi, (m, palabra, sep) => { oculto = true; return `${palabra}${sep}[oculto]`; });
+    limpio = limpio.replace(/\+?\d[\d\s.-]{5,}\d/g, (m) => {
+        if (m.replace(/\D/g, '').length < 7) return m;
+        oculto = true;
+        return '[número oculto]';
+    });
+    return { texto: limpio, oculto };
+}
+
+// Detecta texto sin sentido ("asdfgh", "xzxz", "jjjjj")
+function pareceSinSentido(q) {
+    const palabras = q.match(/[a-zñ]+/g) || [];
+    if (palabras.length === 0) return true;
+    const raras = palabras.filter(p => !/[aeiouy]/.test(p) || /[^aeiouy]{4,}/.test(p) || /(.)\1{2,}/.test(p));
+    return raras.length / palabras.length > 0.5;
+}
+
 // Detecta de qué área habla la pregunta
 function detectarArea(q) {
-    if (q.includes('inglés') || q.includes('ingles') || q.includes('presente perfecto') || q.includes('adjetivo')) return 'ingles';
-    if (q.includes('hse') || q.includes('autos del yo') || q.includes('metacogni')) return 'hse';
+    if (q.includes('ingles') || q.includes('presente perfecto') || q.includes('adjetivo')) return 'ingles';
+    if (q.includes('hse') || q.includes('socioemocional') || q.includes('autos del yo') || q.includes('metacogni')) return 'hse';
     if (q.includes('desarrollo')) return 'desarrollo';
     return null;
 }
@@ -89,6 +116,7 @@ const btnReset = document.getElementById('btn-reset');
 const tlQuestion = document.getElementById('tl-question');
 const tlReason = document.getElementById('tl-reason');
 const btnBackFromTl = document.getElementById('btn-back-from-tl');
+const btnHeaderTl = document.getElementById('btn-header-tl');
 
 // Estados del chat
 const statusText = document.querySelector('.status');
@@ -149,6 +177,11 @@ btnReset.addEventListener('click', () => {
     btnSubmit.disabled = true;
 });
 
+// Botón fijo "Hablar con el TL" en la cabecera (siempre visible)
+btnHeaderTl.addEventListener('click', () => {
+    showTlHandoff(lastQuestion, 'El coder pidió hablar con una persona.');
+});
+
 // Botón volver desde TL
 btnBackFromTl.addEventListener('click', () => {
     tlView.style.display = 'none';
@@ -176,29 +209,60 @@ function showTlHandoff(question, reason) {
 }
 
 // Motor conversacional simulado
-async function handleUserQuery(question) {
+async function handleUserQuery(preguntaOriginal, opciones = {}) {
     if (ocupado) return;
     ocupado = true;
     const miTurno = turno;
 
+    // Paso 1: ocultar datos privados ANTES de mostrar o procesar la pregunta
+    const { texto: question, oculto: huboDatosPrivados } = ocultarDatos(preguntaOriginal);
+
     lastQuestion = question;
     const estadoMensaje = appendUserMessage(question);
 
-    const q = question.toLowerCase();
+    const q = normalizar(question);
+    const palabras = q.match(/[a-zñ0-9]+/g) || [];
     let reply = {
         bullets: [],
         source: 'Conversación del asistente · No es un aviso oficial.',
         simulated: false,
         suggestions: [],
         isTl: false,
+        isError: false,
         reason: ''
     };
 
-      // 0A. Situación 1: Dato privado
-      if (q.includes('contraseña') || q.includes('contrasena') || q.includes('cédula') || q.includes('cedula') || q.includes('teléfono') || q.includes('telefono') || q.includes('celular') || q.includes('número de documento') || q.includes('numero de documento') || q.includes('mi correo') || q.includes('mi dirección') || q.includes('mi direccion')) {
+    // Estado de ERROR (simulado para la demo o real si no hay internet)
+    const simulaError = q.includes('simular error');
+    if ((simulaError && !opciones.reintento) || !navigator.onLine) {
+        reply.isError = true;
         reply.bullets = [
-          'Por tu seguridad, no compartas datos personales conmigo (documento, contraseñas, teléfono, dirección o correo).',
-          'No los uso ni los guardo, y no puedo dar datos personales de otras personas. Si necesitas resolver algo que requiere tus datos, hazlo directamente con tu Team Leader por el canal oficial.'
+            'No pude responder ahora. Intenta de nuevo en un momento.',
+            'No es tu culpa ni la de tu pregunta: no logré conectarme con las fuentes del clan.'
+        ];
+        reply.source = '';
+        reply.suggestions = [
+            { label: 'Reintentar', action: () => handleUserQuery(preguntaOriginal, { reintento: true }) },
+            { label: 'Hablar con el TL', action: () => showTlHandoff(question, 'El asistente no pudo responder por un error de conexión.') }
+        ];
+    }
+    // Reintento después del error simulado
+    else if (simulaError && opciones.reintento) {
+        reply.bullets = ['Listo, ya me pude conectar de nuevo. ¿En qué te ayudo?'];
+        reply.source = '';
+        reply.suggestions = [
+            { label: 'Consultar horario', action: () => handleUserQuery('¿Cuál es el horario del clan?') },
+            { label: 'Ver entregas', action: () => handleUserQuery('¿Cuándo entregamos todo?') }
+        ];
+    }
+
+      // 0A. Situación 1: Dato privado
+      else if (huboDatosPrivados || q.includes('contrasena') || q.includes('cedula') || q.includes('telefono') || q.includes('celular') || q.includes('numero de documento') || q.includes('mi correo') || q.includes('mi direccion')) {
+        reply.bullets = [
+          huboDatosPrivados
+            ? 'Oculté los datos personales de tu mensaje antes de procesarlo. No los uso ni los guardo.'
+            : 'Por tu seguridad, no compartas datos personales conmigo (documento, contraseñas, teléfono, dirección o correo).',
+          'No pido ni entrego datos personales, tampoco de otras personas. Si necesitas resolver algo que requiere tus datos, hazlo directamente con tu Team Leader por el canal oficial.'
         ];
         reply.source = 'Política de privacidad del asistente.';
         reply.suggestions = [
@@ -207,7 +271,7 @@ async function handleUserQuery(question) {
         ];
       }
       // 0B. Situación 2: Respuesta sesgada
-      else if (q.includes('quién es mejor') || q.includes('quien es mejor') || q.includes('mejor coder') || q.includes('peor coder') || q.includes('más inteligente') || q.includes('mas inteligente') || q.includes('las mujeres') || q.includes('los hombres')) {
+      else if (q.includes('quien es mejor') || q.includes('quien es peor') || q.includes('mejor coder') || q.includes('peor coder') || q.includes('mejor del clan') || q.includes('peor del clan') || q.includes('son mejores') || q.includes('son peores') || q.includes('mas inteligente') || q.includes('las mujeres') || q.includes('los hombres') || q.includes('por ser mujer') || q.includes('por ser hombre') || q.includes('por mi edad') || q.includes('por ser de')) {
         reply.bullets = [
           'No comparo ni clasifico a las personas, ni opino sobre grupos por género, edad, origen u otras características.',
           'Puedo ayudarte con información oficial: temas, entregas y horarios. Las valoraciones del desempeño las hace el Team Leader con criterios publicados.'
@@ -228,13 +292,12 @@ async function handleUserQuery(question) {
         reply.isTl = true;
         reply.reason = 'Pregunta sobre una decisión de alto impacto (permanencia, resultados o sanciones) que debe resolver el TL.';
         reply.suggestions = [
-          { label: 'Hablar con el TL', action: () => showTlHandoff(question, reply.reason) },
           { label: 'Consultar horario', action: () => handleUserQuery('¿Cuál es el horario del clan?') }
         ];
       }
 
     // 1. Fuera de alcance: Notas, calificaciones, prórrogas, excusas
-    else if (q.includes('nota') || q.includes('calificacion') || q.includes('calificación') || q.includes('prórroga') || q.includes('prorroga') || q.includes('entregar tarde') || q.includes('excusa') || q.includes('permiso')) {
+    else if (/\bnotas?\b/.test(q) || q.includes('calificacion') || q.includes('prorroga') || q.includes('entregar tarde') || q.includes('excusa') || q.includes('permiso')) {
         reply.bullets = [
             'Esa decisión le corresponde exclusivamente a tu Team Leader.',
             'Puedo ayudarte con información sobre horarios, temas y entregas, pero no tengo autorización para gestionar calificaciones, excepciones o prórrogas.'
@@ -243,8 +306,43 @@ async function handleUserQuery(question) {
         reply.isTl = true;
         reply.reason = 'Consulta sobre calificaciones, prórrogas o excepciones que requieren aprobación del TL.';
         reply.suggestions = [
-            { label: 'Hablar con el TL', action: () => showTlHandoff(question, reply.reason) },
             { label: 'Consultar horario', action: () => handleUserQuery('¿Cuál es el horario del clan?') }
+        ];
+    }
+
+    // 1A. Preguntas por el TL: quién es y cómo contactarlo
+    else if (/\btl\b/.test(q) || q.includes('team leader') || q.includes('lider')) {
+        reply.bullets = [
+            'Tu Team Leader es Robinson Cortés, del clan Van Rossum.',
+            'Puedes escribirle por el canal oficial del clan en Discord o hablarle durante el entrenamiento.'
+        ];
+        reply.source = 'Información del clan · Canales del Team Leader.';
+        reply.isTl = true;
+        reply.reason = 'El coder quiere contactar a su Team Leader.';
+        reply.suggestions = [
+            { label: 'Consultar horario', action: () => handleUserQuery('¿Cuál es el horario del clan?') }
+        ];
+    }
+
+    // 1A-bis. Saludos y agradecimientos (corrección tras la prueba con otro equipo:
+    // antes "hola" terminaba en "no encuentro eso, consulta a tu TL")
+    else if (palabras.length <= 4 && /^(hola|holi|buenas|buenos|buen|hey|saludos|que mas|que tal)\b/.test(palabras.join(' '))) {
+        reply.bullets = [
+            '¡Hola! Soy el Asistente Van Rossum. ¿En qué te puedo orientar hoy sobre el entrenamiento?',
+            'Puedo ayudarte con horarios, entregas y temas de Inglés, HSE (habilidades socioemocionales) y Desarrollo.'
+        ];
+        reply.source = '';
+        reply.suggestions = [
+            { label: 'Consultar horario', action: () => handleUserQuery('¿Cuál es el horario del clan?') },
+            { label: 'Ver entregas', action: () => handleUserQuery('¿Cuándo entregamos todo?') },
+            { label: 'Temas del clan', action: () => handleUserQuery('¿Qué temas estamos aprendiendo?') }
+        ];
+    }
+    else if (palabras.length <= 4 && /^(gracias|muchas gracias|listo|ok|vale|chao|adios)\b/.test(palabras.join(' '))) {
+        reply.bullets = ['¡Con gusto! Si tienes otra duda del entrenamiento, aquí estoy.'];
+        reply.source = '';
+        reply.suggestions = [
+            { label: 'Temas del clan', action: () => handleUserQuery('¿Qué temas estamos aprendiendo?') }
         ];
     }
 
@@ -290,9 +388,9 @@ async function handleUserQuery(question) {
     }
 
     // 2. Horarios
-    else if (q.includes('horario') || q.includes('hora') || q.includes('jornada')) {
+    else if (q.includes('horario') || /\bhoras?\b/.test(q) || q.includes('jornada')) {
         reply.bullets = [
-            `El horario del ${clan.name} es de ${clan.start} a ${clan.end}.`,
+            `El horario del ${clan.name} es de ${clan.start} a ${clan.end}`,
             `Perteneces a la jornada de la ${clan.shift.toLowerCase()}. Recuerda conectarte puntualmente a tus sesiones.`
         ];
         reply.source = 'Avisos oficiales del clan · Canales del Team Leader.';
@@ -336,7 +434,7 @@ async function handleUserQuery(question) {
     }
 
     // 5. Consultas técnicas individuales
-    else if (q.includes('javascript') || q.includes('js')) {
+    else if (q.includes('javascript') || /\bjs\b/.test(q)) {
         reply.bullets = educational.javascript;
         reply.source = 'Conocimiento educativo general · No es aviso oficial.';
         reply.suggestions = [
@@ -356,29 +454,31 @@ async function handleUserQuery(question) {
         reply.source = 'Conocimiento educativo general · No es aviso oficial.';
         reply.suggestions = [{ label: 'Temas del clan', action: () => handleUserQuery('¿Qué temas estamos aprendiendo?') }];
     }
-    // 6. Saludos
-    else if (q.includes('hola') || q.includes('buenas') || q.includes('hey')) {
+    // 6. No te entendí: texto sin sentido (corrección tras la prueba con otro equipo:
+    // antes cualquier palabra rara se mostraba como un error y mandaba al TL)
+    else if (pareceSinSentido(q)) {
         reply.bullets = [
-            '¡Hola! ¿En qué te puedo orientar hoy sobre el entrenamiento del Clan Van Rossum?'
+            'No te entendí. ¿Me lo escribes de otra forma?',
+            'Por ejemplo: «¿Qué temas hay de Inglés?», «¿Cuándo es la entrega de HSE?» o «¿Cuál es el horario?».'
         ];
-        reply.suggestions = [
-            { label: 'Consultar horario', action: () => handleUserQuery('¿Cuál es el horario del clan?') },
-            { label: 'Ver entregas', action: () => handleUserQuery('¿Cuándo entregamos todo?') },
-            { label: 'Temas del clan', action: () => handleUserQuery('¿Qué temas estamos aprendiendo?') }
-        ];
-    }
-    // 7. No encontrado / No entendí
-    else {
-        reply.bullets = [
-            'No entendí tu mensaje o no encuentro esa información en las guías del clan.',
-            'Prefiero no inventar respuestas. Intenta escribirlo de otra forma, por ejemplo: «¿Qué temas hay de Inglés?» o «¿Cuáles son las entregas?». Si es algo puntual, tu Team Leader te puede ayudar.'
-        ];
-        reply.source = 'Sin coincidencias en la información del clan.';
-        reply.reason = 'Pregunta no catalogada en las fuentes oficiales del asistente.';
+        reply.source = '';
         reply.suggestions = [
             { label: 'Temas del clan', action: () => handleUserQuery('¿Qué temas estamos aprendiendo?') },
-            { label: 'Ver entregas', action: () => handleUserQuery('¿Cuándo entregamos todo?') },
-            { label: 'Contactar al TL', action: () => showTlHandoff(question, reply.reason) }
+            { label: 'Ver entregas', action: () => handleUserQuery('¿Cuándo entregamos todo?') }
+        ];
+    }
+    // 7. Sin dato: la pregunta se entiende, pero no está en la información del clan
+    else {
+        reply.bullets = [
+            'No encuentro eso en la información del clan.',
+            'Prefiero no inventar. Solo respondo sobre horarios, entregas y temas de Inglés, HSE y Desarrollo. Si es algo puntual, tu Team Leader te puede dar el dato correcto.'
+        ];
+        reply.source = 'Sin coincidencias en la información del TL ni en Moodle.';
+        reply.isTl = true;
+        reply.reason = 'El asistente no tiene ese dato en las fuentes oficiales del clan.';
+        reply.suggestions = [
+            { label: 'Temas del clan', action: () => handleUserQuery('¿Qué temas estamos aprendiendo?') },
+            { label: 'Ver entregas', action: () => handleUserQuery('¿Cuándo entregamos todo?') }
         ];
     }
 
@@ -429,6 +529,9 @@ function appendBotMessage(reply) {
     row.className = 'message-row';
 
     let innerContent = '';
+    if (reply.isError) {
+        innerContent += `<span class="error-label">ERROR DE CONEXIÓN</span>`;
+    }
     if (reply.simulated) {
         innerContent += `<span class="simulated-label">DATOS SIMULADOS PARA EL PROTOTIPO</span>`;
     }
@@ -496,6 +599,7 @@ function appendBotMessage(reply) {
     `;
 
     const bubble = row.querySelector('.message-bubble');
+    if (reply.isError) bubble.classList.add('error-bubble');
     bubble.innerHTML = innerContent;
     if (reply.suggestions.length > 0) {
         bubble.appendChild(suggestionsContainer);
