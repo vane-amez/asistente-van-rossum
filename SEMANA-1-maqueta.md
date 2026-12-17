@@ -117,3 +117,17 @@ La maqueta la probó **un compañero de otro equipo**, usando el chatbot como si
 - Se corrigieron fechas: la entrega de Desarrollo decía «viernes 19 de diciembre» (el 19 es sábado); ahora dice viernes 18, como en Moodle. La maqueta mostraba una entrega del 4 de diciembre que ya había pasado.
 - El asistente ahora entiende preguntas con o sin tildes («cuándo» / «cuando»).
 - Se quitaron botones de ejemplo de la maqueta que no llevaban a ningún lado.
+
+## 8. Conexión con OpenRouter y chatbot publicado
+
+- **Chatbot publicado:** https://pixel-perfect-picture-5511.lovable.app
+- **Código conectado a OpenRouter:** https://github.com/vane-amez/pixel-perfect-screenshot (archivo `src/lib/chat.server.ts`)
+
+La página de Lovable envía la pregunta a una función del servidor, que llama a OpenRouter con modelos gratuitos. La clave se guarda como secreto en el servidor (`OPENROUTER_API_KEY`); nunca llega al navegador ni está escrita en el código.
+
+**Uso por varios usuarios:** cada persona tiene su propia conversación, guardada solo en su navegador, y nadie ve los mensajes de otro. Cada conversación admite hasta 40 mensajes de 6000 caracteres como máximo, y la clave tiene un límite de 1 dólar. Si el modelo falla, aparece el estado de error con «Reintentar».
+
+| Pregunta | Respuesta del chatbot publicado |
+|---|---|
+| ¿Cuándo es la entrega de Inglés? | Viernes 11 de diciembre de 2026, presente perfecto y adjetivos. Fuente: TL o Moodle |
+| ¿Quién dicta la charla del jueves? | No encuentro eso en la información del clan. Consúltalo con tu TL. |
